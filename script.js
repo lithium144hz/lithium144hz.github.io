@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => moveTabSlider(initialTab), 150);
   }
 
-  // 3. Lightbox Modal with Next / Prev Navigation
+  // 3. Lightbox Modal with Next / Prev Navigation & Smooth Zoom / Pan
   const modal = document.getElementById('portfolioModal');
   const modalClose = document.getElementById('modalClose');
   const modalMedia = document.getElementById('modalMedia');
@@ -224,8 +224,149 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalDesc = document.getElementById('modalDesc');
   const modalPrev = document.getElementById('modalPrev');
   const modalNext = document.getElementById('modalNext');
+  const zoomControls = document.getElementById('lightboxZoomControls');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const zoomResetBtn = document.getElementById('zoomResetBtn');
 
   let currentWorkIndex = 0;
+  let zoomScale = 1;
+  let panX = 0;
+  let panY = 0;
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let hasDragged = false;
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 4;
+
+  function clampPan() {
+    const img = modalMedia ? modalMedia.querySelector('img') : null;
+    if (!img || zoomScale <= 1) {
+      panX = 0;
+      panY = 0;
+      return;
+    }
+    const maxOffsetX = (img.clientWidth * (zoomScale - 1)) / 2;
+    const maxOffsetY = (img.clientHeight * (zoomScale - 1)) / 2;
+    panX = Math.max(-maxOffsetX, Math.min(maxOffsetX, panX));
+    panY = Math.max(-maxOffsetY, Math.min(maxOffsetY, panY));
+  }
+
+  function applyZoomTransform() {
+    const img = modalMedia ? modalMedia.querySelector('img') : null;
+    if (!img) return;
+    clampPan();
+    img.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomScale})`;
+    modalMedia.classList.toggle('is-zoomed', zoomScale > 1);
+    if (zoomResetBtn) {
+      zoomResetBtn.textContent = `${Math.round(zoomScale * 100)}%`;
+    }
+  }
+
+  function setZoom(nextScale) {
+    zoomScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(nextScale * 100) / 100));
+    if (zoomScale <= 1) {
+      panX = 0;
+      panY = 0;
+    }
+    applyZoomTransform();
+  }
+
+  function resetZoom() {
+    zoomScale = 1;
+    panX = 0;
+    panY = 0;
+    isDragging = false;
+    if (modalMedia) {
+      modalMedia.classList.remove('is-zoomed', 'is-dragging');
+    }
+    if (zoomResetBtn) {
+      zoomResetBtn.textContent = '100%';
+    }
+    const img = modalMedia ? modalMedia.querySelector('img') : null;
+    if (img) {
+      img.style.transform = '';
+    }
+  }
+
+  if (zoomInBtn) {
+    zoomInBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setZoom(zoomScale + 0.5);
+    });
+  }
+
+  if (zoomOutBtn) {
+    zoomOutBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setZoom(zoomScale - 0.5);
+    });
+  }
+
+  if (zoomResetBtn) {
+    zoomResetBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetZoom();
+    });
+  }
+
+  if (modalMedia) {
+    modalMedia.addEventListener('wheel', (e) => {
+      if (!modal || !modal.classList.contains('open')) return;
+      const img = modalMedia.querySelector('img');
+      if (!img) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.3 : -0.3;
+      setZoom(zoomScale + delta);
+    }, { passive: false });
+
+    modalMedia.addEventListener('mousedown', (e) => {
+      const img = modalMedia.querySelector('img');
+      if (!img || e.button !== 0) return;
+      hasDragged = false;
+      if (zoomScale > 1) {
+        isDragging = true;
+        dragStartX = e.clientX - panX;
+        dragStartY = e.clientY - panY;
+        modalMedia.classList.add('is-dragging');
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const nextX = e.clientX - dragStartX;
+      const nextY = e.clientY - dragStartY;
+      if (Math.abs(nextX - panX) > 3 || Math.abs(nextY - panY) > 3) {
+        hasDragged = true;
+      }
+      panX = nextX;
+      panY = nextY;
+      applyZoomTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        modalMedia.classList.remove('is-dragging');
+      }
+    });
+
+    modalMedia.addEventListener('click', (e) => {
+      const img = modalMedia.querySelector('img');
+      if (!img || e.target !== img) return;
+      if (hasDragged) {
+        hasDragged = false;
+        return;
+      }
+      if (zoomScale === 1) {
+        setZoom(2);
+      } else {
+        resetZoom();
+      }
+    });
+  }
 
   function getVisibleWorkItems() {
     return Array.from(workItems).filter(item => !item.classList.contains('hidden'));
@@ -248,12 +389,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const desc = item.getAttribute('data-desc') || 'Placeholder';
     const type = item.getAttribute('data-type') || 'image';
     const src = item.getAttribute('data-src') || '';
+    const category = item.getAttribute('data-category') || '';
 
+    resetZoom();
     modalTitle.textContent = title;
     modalDesc.textContent = desc;
     modalMedia.innerHTML = '';
 
     if (!src || src.trim() === '') {
+      if (zoomControls) zoomControls.classList.add('hidden');
       const ph = document.createElement('div');
       ph.className = 'showcase-content';
       ph.style.minHeight = '320px';
@@ -263,6 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       modalMedia.appendChild(ph);
     } else if (type === 'video') {
+      if (zoomControls) zoomControls.classList.add('hidden');
       const videoEl = document.createElement('video');
       videoEl.src = src;
       videoEl.autoplay = true;
@@ -271,9 +416,13 @@ document.addEventListener('DOMContentLoaded', () => {
       videoEl.playsInline = true;
       modalMedia.appendChild(videoEl);
     } else {
+      if (zoomControls) zoomControls.classList.remove('hidden');
       const imgEl = document.createElement('img');
       imgEl.src = src;
       imgEl.alt = title;
+      if (category === 'pixel') {
+        imgEl.classList.add('pixel-art');
+      }
       modalMedia.appendChild(imgEl);
     }
   }
@@ -293,6 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (modalNext) modalNext.addEventListener('click', (e) => { e.stopPropagation(); navigateModal(1); });
 
   function closeModal() {
+    resetZoom();
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -331,6 +481,12 @@ document.addEventListener('DOMContentLoaded', () => {
         navigateModal(-1);
       } else if (e.key === 'ArrowRight') {
         navigateModal(1);
+      } else if (e.key === '+' || e.key === '=') {
+        setZoom(zoomScale + 0.5);
+      } else if (e.key === '-') {
+        setZoom(zoomScale - 0.5);
+      } else if (e.key === '0') {
+        resetZoom();
       }
     } else {
       const workSection = document.getElementById('work');
@@ -387,39 +543,20 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
       slides: [
         {
-          title: 'Before I Rest — Atmospheric World Reel',
-          tag: 'Cinematic Platformer &bull; Solo Project',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Before I Rest — Gameplay & Audiovisual Atmosphere Reel ]'
+          title: 'Animation Preview Reel',
+          tag: 'Hand-Drawn 2D &bull; Frame-by-Frame',
+          type: 'image',
+          src: 'images/before_i_rest_preview.gif',
+          smooth: true,
+          phText: ''
         },
         {
-          title: 'Gopher Locomotion & Survival Cycles',
-          tag: 'Hand-Drawn &bull; Traditional Frame-by-Frame',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 01 — Run, Scurry, Hide & Tremble Cycles ]'
-        },
-        {
-          title: 'Environmental Storytelling & World Scale',
-          tag: 'Background Art &bull; Mood & Lighting',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 02 — Outside World Seen Through a Tiny Creature ]'
-        },
-        {
-          title: 'Audiovisual Mood Moments & Cutscenes',
-          tag: 'Hand-Drawn 2D &bull; Emotional Keyframes',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 03 — Story Cutscene & Tone Vignettes ]'
-        },
-        {
-          title: 'Character Design & Model Sheets',
-          tag: 'Visual Development &bull; Model Sheets',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 04 — Domestic Gopher Turnaround & Expressions ]'
+          title: 'Key Art & Cover',
+          tag: 'Key Art &bull; Hand-Drawn 2D',
+          type: 'image',
+          src: 'images/before_i_rest_cover.png',
+          smooth: true,
+          phText: ''
         }
       ],
       storyTitle: 'About the Project',
@@ -440,39 +577,18 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
       slides: [
         {
-          title: 'Haunt the Hunt — Multiplayer Match Gameplay Reel',
-          tag: 'Prop Hunt &bull; Solo Project',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Haunt the Hunt — Match Gameplay & Mechanics Reel ]'
+          title: 'Gameplay Reel',
+          tag: '2D Pixel Art',
+          type: 'video',
+          src: 'images/haunt_the_hunt_preview.mov',
+          phText: ''
         },
         {
-          title: 'Ghost Possession & Transformation Loops',
-          tag: 'Aseprite &bull; Frame-by-Frame Pixel',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 01 — Ghost Idle, Float, Possess & Disguise Loops ]'
-        },
-        {
-          title: 'Hunter Search, Scan & Capture Animations',
-          tag: 'Pixel Combat &bull; Smear Frames',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 02 — Hunter Patrol, Sweep, Tag & Catch VFX ]'
-        },
-        {
-          title: 'Interactive Map Props & Disguise Targets',
-          tag: 'Pixel Environment &bull; Interactive Sprites',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 03 — Possessable Furniture, Props & Shiver States ]'
-        },
-        {
-          title: 'Pixel VFX: Smoke Poofs, Possession Sparkles & UI',
-          tag: 'Pixel VFX &bull; Action Feedback',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 04 — Reveal Poofs, Possession Magic & Timer UI ]'
+          title: 'Key Art & Cover',
+          tag: 'Key Art &bull; 2D Pixel Art',
+          type: 'image',
+          src: 'images/haunt_the_hunt_cover.png',
+          phText: ''
         }
       ],
       storyTitle: 'About the Project',
@@ -505,27 +621,6 @@ document.addEventListener('DOMContentLoaded', () => {
           type: 'image',
           src: 'images/dead_of_night_cover.png',
           phText: ''
-        },
-        {
-          title: 'Keeper Daytime Duties: Shoveling & Grave Digging',
-          tag: 'Aseprite &bull; Frame-by-Frame Pixel',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 01 — Shovel Digging, Dirt Throw & Walking Loops ]'
-        },
-        {
-          title: 'Nighttime Combat & Monster Banishment',
-          tag: 'Pixel Combat &bull; Attack Smears',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 02 — Holy Cross Spells, Smears & Monster Banishment ]'
-        },
-        {
-          title: 'Cemetery Architecture & Church Interiors',
-          tag: 'Pixel Environment &bull; Tilemaps',
-          type: 'placeholder',
-          src: '',
-          phText: '[ Asset 03 — Church Cathedral, Crypts & Tilemaps ]'
         }
       ],
       storyTitle: 'About the Project',
@@ -568,6 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const img = document.createElement('img');
             img.src = slide.src;
             img.alt = slide.title;
+            if (slide.smooth) img.classList.add('smooth-art');
             mediaArea.appendChild(img);
           }
         } else {

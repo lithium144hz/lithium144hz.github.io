@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -83,15 +83,7 @@
         </div>
 
         <div class="showcase-box">
-          <div class="showcase-content">
-            <div class="showcase-play-btn">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            </div>
-            <span class="showcase-title">[ Showcase Video Placeholder ]</span>
-            <span class="showcase-desc">Embed YouTube / Vimeo or connect an MP4 / WebM reel</span>
-          </div>
+          <video class="showcase-video" src="images/showcase_reel.mov" autoplay loop muted controls playsinline></video>
         </div>
       </section>
 
@@ -111,11 +103,8 @@
           <article class="project-row" data-project-id="1">
             <div class="project-preview-wrap">
               <div class="project-preview">
+                <img src="images/before_i_rest_cover.png" alt="Before I Rest — Key Art" class="project-cover-img smooth-art">
                 <span class="project-bg-num">01</span>
-                <div class="project-preview-inner">
-                  <span class="project-ph-main">[ Before I Rest — Key Art / Reel Preview ]</span>
-                  <span class="project-ph-sub">Click to expand case study &amp; animations</span>
-                </div>
                 <div class="project-hover-curtain">
                   <span class="project-hover-pill">
                     <span>Explore Project</span>
@@ -145,11 +134,8 @@
           <article class="project-row" data-project-id="2">
             <div class="project-preview-wrap">
               <div class="project-preview">
+                <img src="images/haunt_the_hunt_cover.png" alt="Haunt the Hunt — Key Art" class="project-cover-img">
                 <span class="project-bg-num">02</span>
-                <div class="project-preview-inner">
-                  <span class="project-ph-main">[ Haunt the Hunt — Prop Hunt Gameplay Reel ]</span>
-                  <span class="project-ph-sub">Click to expand case study &amp; animations</span>
-                </div>
                 <div class="project-hover-curtain">
                   <span class="project-hover-pill">
                     <span>Explore Project</span>
@@ -222,7 +208,7 @@
             <span class="tab-slider" id="tabSlider"></span>
             <button class="filter-tab active" data-filter="all">All</button>
             <button class="filter-tab" data-filter="pixel">Pixel Animation</button>
-            <button class="filter-tab" data-filter="skeletal">Skeletal Animation</button>
+            <button class="filter-tab" data-filter="frame-by-frame">Frame-by-Frame Animation</button>
             <button class="filter-tab" data-filter="illustrations">Illustrations</button>
             <button class="filter-tab" data-filter="personal">Personal Works</button>
           </div>
@@ -236,93 +222,108 @@
 
           <div class="work-grid" id="workGrid">
 
-          <!-- 1. Pixel Animation -->
-          <article class="work-item" data-category="pixel" 
-                   data-title="Placeholder" 
+          <!-- 1. Frame-by-Frame: Ground Squirrel Running -->
+          <article class="work-item" data-category="frame-by-frame" 
+                   data-title="Ground Squirrel Running Animation" 
                    data-type="image" 
-                   data-src=""
-                   data-desc="Placeholder">
+                   data-src="images/bir_running.gif"
+                   data-desc="Frame-by-Frame Animation • Clip Studio Paint • Before I Rest">
             <div class="work-thumb">
-              <span class="work-ph">[ Placeholder ]</span>
+              <img src="images/bir_running.gif" alt="Ground Squirrel Running Animation">
             </div>
             <div class="work-meta">
-              <h3 class="work-title">Placeholder</h3>
+              <h3 class="work-title">Ground Squirrel Running Animation</h3>
+              <p class="work-sub">Frame-by-Frame Animation &bull; Clip Studio Paint</p>
+            </div>
+          </article>
+
+          <!-- 2. Frame-by-Frame: Ground Squirrel Crouching -->
+          <article class="work-item" data-category="frame-by-frame" 
+                   data-title="Ground Squirrel Crouching Animation" 
+                   data-type="image" 
+                   data-src="images/bir_crouching.gif"
+                   data-desc="Frame-by-Frame Animation • Clip Studio Paint • Before I Rest">
+            <div class="work-thumb">
+              <img src="images/bir_crouching.gif" alt="Ground Squirrel Crouching Animation">
+            </div>
+            <div class="work-meta">
+              <h3 class="work-title">Ground Squirrel Crouching Animation</h3>
+              <p class="work-sub">Frame-by-Frame Animation &bull; Clip Studio Paint</p>
+            </div>
+          </article>
+
+          <!-- 3. Frame-by-Frame: Ground Squirrel Jumping -->
+          <article class="work-item" data-category="frame-by-frame" 
+                   data-title="Ground Squirrel Jumping Animation" 
+                   data-type="image" 
+                   data-src="images/bir_jumping.gif"
+                   data-desc="Frame-by-Frame Animation • Clip Studio Paint • Before I Rest">
+            <div class="work-thumb">
+              <img src="images/bir_jumping.gif" alt="Ground Squirrel Jumping Animation">
+            </div>
+            <div class="work-meta">
+              <h3 class="work-title">Ground Squirrel Jumping Animation</h3>
+              <p class="work-sub">Frame-by-Frame Animation &bull; Clip Studio Paint</p>
+            </div>
+          </article>
+
+          <!-- 4. Frame-by-Frame: Ground Squirrel Idle -->
+          <article class="work-item" data-category="frame-by-frame" 
+                   data-title="Ground Squirrel Idle Animation" 
+                   data-type="image" 
+                   data-src="images/bir_idle.gif"
+                   data-desc="Frame-by-Frame Animation • Clip Studio Paint • Before I Rest">
+            <div class="work-thumb">
+              <img src="images/bir_idle.gif" alt="Ground Squirrel Idle Animation">
+            </div>
+            <div class="work-meta">
+              <h3 class="work-title">Ground Squirrel Idle Animation</h3>
+              <p class="work-sub">Frame-by-Frame Animation &bull; Clip Studio Paint</p>
+            </div>
+          </article>
+
+          <!-- 5. Pixel Animation: Jumanji Inspired Idle -->
+          <article class="work-item" data-category="pixel" 
+                   data-title="Jumanji Inspired Idle Animation" 
+                   data-type="image" 
+                   data-src="images/jumanji_idle.gif"
+                   data-desc="Pixel Animation • Aseprite">
+            <div class="work-thumb">
+              <img src="images/jumanji_idle.gif" alt="Jumanji Inspired Idle Animation" style="image-rendering: pixelated;">
+            </div>
+            <div class="work-meta">
+              <h3 class="work-title">Jumanji Inspired Idle Animation</h3>
               <p class="work-sub">Pixel Animation &bull; Aseprite</p>
             </div>
           </article>
 
-          <!-- 2. Skeletal Animation -->
-          <article class="work-item" data-category="skeletal" 
-                   data-title="Placeholder" 
-                   data-type="image" 
-                   data-src=""
-                   data-desc="Placeholder">
-            <div class="work-thumb">
-              <span class="work-ph">[ Placeholder ]</span>
-            </div>
-            <div class="work-meta">
-              <h3 class="work-title">Placeholder</h3>
-              <p class="work-sub">Skeletal Animation &bull; Spine 2D</p>
-            </div>
-          </article>
-
-          <!-- 3. Illustrations -->
+          <!-- 6. Illustrations: Jumanji Based Concept Art -->
           <article class="work-item" data-category="illustrations" 
-                   data-title="Placeholder" 
+                   data-title="Jumanji Based Concept Art" 
                    data-type="image" 
-                   data-src=""
-                   data-desc="Placeholder">
+                   data-src="images/jumanji_based_conceptart2.jpg"
+                   data-desc="Illustrations • Clip Studio Paint">
             <div class="work-thumb">
-              <span class="work-ph">[ Placeholder ]</span>
+              <img src="images/jumanji_based_conceptart2.jpg" alt="Jumanji Based Concept Art">
             </div>
             <div class="work-meta">
-              <h3 class="work-title">Placeholder</h3>
-              <p class="work-sub">Illustrations &bull; Clip Studio Paint / PS</p>
+              <h3 class="work-title">Jumanji Based Concept Art</h3>
+              <p class="work-sub">Illustrations &bull; Clip Studio Paint</p>
             </div>
           </article>
 
-          <!-- 4. Personal Works -->
+          <!-- 7. Personal Works: Deer Illustration -->
           <article class="work-item" data-category="personal" 
-                   data-title="Placeholder" 
+                   data-title="Deer Illustration" 
                    data-type="image" 
-                   data-src=""
-                   data-desc="Placeholder">
+                   data-src="images/deer_illustration.jpg"
+                   data-desc="Personal Works • Clip Studio Paint">
             <div class="work-thumb">
-              <span class="work-ph">[ Placeholder ]</span>
+              <img src="images/deer_illustration.jpg" alt="Deer Illustration">
             </div>
             <div class="work-meta">
-              <h3 class="work-title">Placeholder</h3>
-              <p class="work-sub">Personal Works</p>
-            </div>
-          </article>
-
-          <!-- 5. Skeletal Animation #2 -->
-          <article class="work-item" data-category="skeletal" 
-                   data-title="Placeholder" 
-                   data-type="image" 
-                   data-src=""
-                   data-desc="Placeholder">
-            <div class="work-thumb">
-              <span class="work-ph">[ Placeholder ]</span>
-            </div>
-            <div class="work-meta">
-              <h3 class="work-title">Placeholder</h3>
-              <p class="work-sub">Skeletal Animation &bull; Spine 2D</p>
-            </div>
-          </article>
-
-          <!-- 6. Pixel Animation #2 -->
-          <article class="work-item" data-category="pixel" 
-                   data-title="Placeholder" 
-                   data-type="image" 
-                   data-src=""
-                   data-desc="Placeholder">
-            <div class="work-thumb">
-              <span class="work-ph">[ Placeholder ]</span>
-            </div>
-            <div class="work-meta">
-              <h3 class="work-title">Placeholder</h3>
-              <p class="work-sub">Pixel Animation &bull; Aseprite</p>
+              <h3 class="work-title">Deer Illustration</h3>
+              <p class="work-sub">Personal Works &bull; Clip Studio Paint</p>
             </div>
           </article>
 
@@ -402,7 +403,14 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
       </button>
       
-      <div class="lightbox-media" id="modalMedia"></div>
+      <div class="lightbox-stage">
+        <div class="lightbox-media" id="modalMedia"></div>
+        <div class="lightbox-zoom-controls" id="lightboxZoomControls" aria-label="Zoom controls">
+          <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="Zoom out">&minus;</button>
+          <button class="zoom-reset-btn" id="zoomResetBtn" type="button" aria-label="Reset zoom">100%</button>
+          <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
+        </div>
+      </div>
       <div class="lightbox-details">
         <h3 id="modalTitle" class="lightbox-title">Title</h3>
         <p id="modalDesc" class="lightbox-desc">Description</p>
@@ -410,6 +418,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=9"></script>
+  <script src="script.js?v=13"></script>
 </body>
 </html>
